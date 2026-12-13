@@ -1,0 +1,46 @@
+name: MensRize Kyoto Monitor
+
+on:
+  schedule:
+    # 日本時間(JST) 10:00〜19:50 の間、10分おきに実行（UTCでは 01:00〜10:50）
+    - cron: '*/10 1-10 * * *'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリを取得
+        uses: actions/checkout@v4
+
+      - name: Node.js をセットアップ
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 前回の通知履歴を復元
+        uses: actions/cache/restore@v4
+        with:
+          path: last_notified.txt
+          key: mensrize-kyoto-state-${{ github.run_id }}
+          restore-keys: |
+            mensrize-kyoto-state-
+
+      - name: Playwright とブラウザをインストール
+        run: |
+          npm install
+          npx playwright install chromium --with-deps
+
+      - name: 空き枠チェックを実行
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          KARTE_NO: ${{ secrets.KARTE_NO }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: node check.js
+
+      - name: 最新の通知履歴を保存
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: last_notified.txt
+          key: mensrize-kyoto-state-${{ github.run_id }}
