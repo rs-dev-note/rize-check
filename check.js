@@ -107,7 +107,7 @@ const STATE_FILE = 'last_notified.txt';
       content: [
         `🔔 **メンズリゼ京都院 空き枠あり**`,
         KARTE_NO ? `🪪 カルテNo: **${KARTE_NO}**` : null,
-        `📞 電話発信: 075-256-8235`,
+        `📞 電話発信: [075-256-8235](https://rs-dev-note.github.io/rize-check/call.html)`,
         `🌐 予約状況: <${TARGET_URL}>`,
         `──────────────`,
         formattedBody
